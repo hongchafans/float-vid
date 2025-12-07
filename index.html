@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>浏览器</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-plus/dist/index.css">
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
+
+      body {
+        margin: 0;
+        font-size: 14px;
+        font-family: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif; /* 优雅中文字体组合 */
+        background-color: #2b2b38; /* 使用纯色背景 */
+        color: #e0e0e0; /* 全局字体颜色 */
+        overflow: hidden; /* 禁用滚动条 */
+        display: flex; /* 使用 Flexbox 布局 */
+        flex-direction: column; /* 让子元素垂直排列 */
+        height: 100vh; /* 让 body 的高度填充整个视口 */
+      }
+
+      /* 自定义标题栏样式 */
+      #title-bar {
+        height: 40px;
+        background-color: #1e1e2f;
+        color: #ffffff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 15px;
+        border-bottom: 1px solid #444;
+        -webkit-app-region: drag;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      }
+
+      #title-bar-buttons {
+        display: flex;
+        gap: 10px;
+        -webkit-app-region: no-drag;
+      }
+
+      .title-bar-button {
+        width: 28px;
+        height: 28px;
+        background: none;
+        border: none;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s;
+      }
+
+      .title-bar-button:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        transform: scale(1.1);
+      }
+
+      .title-bar-button:active {
+        transform: scale(0.9);
+      }
+
+      .minimize svg, .maximize svg, .close svg {
+        width: 14px;
+        height: 14px;
+        stroke: #e0e0e0;
+      }
+
+      .close svg {
+        stroke: #ff5c5c;
+      }
+
+      .close:hover svg {
+        stroke: #ff8585;
+      }
+      webview {
+        flex-grow: 1; /* 占据剩余空间 */
+        width: 100%; /* 宽度100% */
+        border: none; /* 去掉边框 */
+      }
+
+
+
+      
+    </style>
+  </head>
+  <body>
+    <!-- 自定义标题栏 -->
+    <div id="title-bar">
+      <span>进度条快捷操作：`键:暂停/播放&nbsp;&nbsp;&nbsp;&nbsp;5键:后退&nbsp;&nbsp;&nbsp;&nbsp;6键:前进&nbsp;&nbsp;&nbsp;&nbsp;9键:锁定/解锁&nbsp;&nbsp;&nbsp;&nbsp;0键:隐藏/显示窗口</span>
+      <div id="title-bar-buttons">
+        <!-- 最小化按钮 -->
+        <button class="title-bar-button minimize" onclick="windowControl('minimize')" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="4" y1="14" x2="20" y2="14" stroke="white" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <!-- 最大化按钮 -->
+        <button id="maximize-btn" class="title-bar-button" onclick="windowControl('maximize')" tabindex="-1">
+          <svg id="maximize-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="5" width="14" height="14" stroke="#e0e0e0" stroke-width="2" fill="none" rx="2" />
+          </svg>
+        </button>
+
+        <!-- 关闭按钮 -->
+        <button class="title-bar-button close" onclick="windowControl('close')" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="4" y1="4" x2="20" y2="20" stroke-width="2" stroke-linecap="round" />
+            <line x1="20" y1="4" x2="4" y2="20" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+        
+      </div>
+    </div>
+
+    <!-- 页面内容 -->
+      <!-- 网页内容 -->
+      <webview id="webview" src="https://www.bilibili.com" allowpopups></webview>
+      
+
+    
+
+    <script>
+      
+
+
+      // 使用 preload.js 中暴露的 electron API
+      function windowControl(action) {
+        window.electron.windowControl(action); // 调用窗口控制
+      }
+
+      // 监听最大化状态的变化
+      window.electron.onMaximized((event, isMaximized) => {
+        const maximizeIcon = document.getElementById('maximize-icon');
+        const maximizeBtn = document.getElementById('maximize-btn');
+
+        if (isMaximized) {
+          // 修改按钮图标为 "恢复" 状态（两个框）
+          maximizeIcon.innerHTML = ` 
+          <!-- 右上角的矩形框，透明，不填充 -->
+          <rect x="8" y="4" width="12" height="12" stroke="#e0e0e0" stroke-width="2" rx="2" fill="none"/>
+          <!-- 左下角的矩形框，填充背景色 #2b2b38 -->
+          <rect x="4" y="8" width="12" height="12" stroke="#e0e0e0" stroke-width="2" rx="2" fill="#2b2b38"/>
+          `;
+        } else {
+          // 修改按钮图标为 "最大化" 状态（单个框）
+          maximizeIcon.innerHTML = `
+            <rect x="5" y="5" width="14" height="14" stroke="#e0e0e0" fill="none" stroke-width="2" rx="2" />
+          `;
+        }
+      });
+
+      const webview = document.querySelector("webview")
+
+      webview.addEventListener('dom-ready', () => {
+        webview.executeJavaScript(`
+              const video = document.querySelector('video');
+            `);
+      })
+
+      window.electron.onNavigateTo((url) => {
+        webview.loadURL(url);
+      });
+      // 监听按键事件
+
+      // 接收主进程传来的命令并控制视频
+      window.electron.onControlVideo((command) => {
+
+          if (command === 'rewind') {
+            webview.executeJavaScript(`
+              if (video) {
+                video.currentTime -= 5; // 后退 5 秒
+              }    
+            `);
+          } else if (command === 'forward') {
+            webview.executeJavaScript(`
+              if (video) {
+                video.currentTime += 5; // 后退 5 秒
+              }    
+            `);
+          } else if (command === 'toggle') {
+            webview.executeJavaScript(`
+              if (video) {
+                if (video.paused) {
+                  video.play(); // 播放视频
+                } else {
+                  video.pause(); // 暂停视频
+                }
+              }    
+            `);
+          }
+
+      });
+
+
+
+
+    </script>
+
+    
+    
+  </body>
+</html>
